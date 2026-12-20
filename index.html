@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ALFA VIP</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #0b0a10; --card: #15131c; --field: #1e1b27; --line: #2c2838;
+    --text: #f4f2f8; --muted: #8e889c; --red: #e0162b; --red2: #ff3b4e; --silver: #c9c7d1;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; }
+  body { min-height: 100vh; padding: 22px 18px 28px;
+    background: radial-gradient(120% 60% at 50% -10%, rgba(224,22,43,.22), transparent 60%), var(--bg); }
+  .wrap { max-width: 440px; margin: 0 auto; }
+  .brand { text-align: center; margin-bottom: 18px; }
+  .logo { width: 92px; height: 92px; border-radius: 24px; object-fit: cover;
+    border: 1px solid var(--line); box-shadow: 0 10px 40px rgba(224,22,43,.35); }
+  h1 { font-size: 22px; margin: 14px 0 4px; letter-spacing: .2px; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0; line-height: 1.6; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px 16px 6px; }
+  .f { margin-bottom: 16px; }
+  label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--silver); }
+  label b { color: var(--red2); font-weight: 700; }
+  .in { position: relative; }
+  .in span { position: absolute; top: 50%; transform: translateY(-50%); inset-inline-start: 14px; font-size: 17px; opacity: .8; }
+  input { width: 100%; height: 52px; border-radius: 14px; border: 1px solid var(--line); background: var(--field);
+    color: var(--text); font-size: 16px; padding: 0 14px; padding-inline-start: 44px; outline: none; transition: border-color .15s, box-shadow .15s; }
+  input::placeholder { color: #6d6779; }
+  input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(224,22,43,.18); }
+  html[dir=rtl] input { padding: 0 44px 0 14px; }
+  html[dir=ltr] input { padding: 0 14px 0 44px; }
+  input.ltr { direction: ltr; text-align: right; }
+  html[dir=ltr] input.ltr { text-align: left; }
+  .err input { border-color: var(--red2); }
+  .msg { display: none; color: var(--red2); font-size: 13px; margin-top: 6px; }
+  .err .msg { display: block; }
+  .btn { width: 100%; height: 54px; border: 0; border-radius: 14px; font-size: 17px; font-weight: 700; cursor: pointer; margin-top: 14px; }
+  .primary { background: linear-gradient(180deg, var(--red2), var(--red)); color: #fff; box-shadow: 0 8px 24px rgba(224,22,43,.35); }
+  .primary:active { transform: scale(.99); }
+  .ghost { background: var(--field); color: var(--text); border: 1px solid var(--line); }
+  .note { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 16px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <img class="logo" src="logo.jpg" alt="ALFA VIP">
+    <h1 id="t_title"></h1>
+    <p class="sub" id="t_sub"></p>
+  </div>
+  <form class="card" id="form" novalidate>
+    <div class="f" id="f_name">
+      <label><span id="t_name"></span> <b>*</b></label>
+      <div class="in"><span>👤</span><input id="name" autocomplete="name" maxlength="60"></div>
+      <div class="msg" id="e_name"></div>
+    </div>
+    <div class="f" id="f_email">
+      <label><span id="t_email"></span> <b>*</b></label>
+      <div class="in"><span>✉️</span><input id="email" class="ltr" type="email" inputmode="email" autocomplete="email" placeholder="example@gmail.com"></div>
+      <div class="msg" id="e_email"></div>
+    </div>
+    <div class="f" id="f_phone">
+      <label><span id="t_phone"></span> <b>*</b></label>
+      <div class="in"><span>📱</span><input id="phone" class="ltr" type="tel" inputmode="tel" autocomplete="tel" placeholder="+201xxxxxxxxx"></div>
+      <div class="msg" id="e_phone"></div>
+    </div>
+  </form>
+  <button class="btn primary" id="send"></button>
+  <button class="btn ghost" id="close"></button>
+  <p class="note" id="t_note"></p>
+</div>
+<script>
+  var T = {
+    ar: { title: 'تسجيل البيانات', sub: 'سجّل بياناتك مرة واحدة علشان نقدر نتواصل معاك',
+          name: 'الاسم الكامل', namePh: 'اكتب اسمك الثلاثي', email: 'البريد الإلكتروني', phone: 'رقم الهاتف (مع كود الدولة)',
+          send: 'تأكيد البيانات', close: 'إغلاق', note: '🔒 بياناتك محفوظة عندنا ومش بتتشارك مع أي حد',
+          eName: 'اكتب اسمك الكامل (حروف بس)', eEmail: 'الإيميل مش صحيح', ePhone: 'اكتب الرقم بكود الدولة، مثلًا +201xxxxxxxxx' },
+    en: { title: 'Your details', sub: 'Fill in your details once so we can contact you',
+          name: 'Full name', namePh: 'Your full name', email: 'Email', phone: 'Phone number (with country code)',
+          send: 'Confirm details', close: 'Close', note: '🔒 Your details stay with us and are never shared',
+          eName: 'Enter your full name (letters only)', eEmail: 'This email is not valid', ePhone: 'Use the country code, e.g. +201xxxxxxxxx' }
+  };
+  var q = new URLSearchParams(location.search);
+  var lang = q.get('lang') === 'en' ? 'en' : 'ar';
+  var t = T[lang];
+  if (lang === 'en') { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
+  ['title','sub','name','email','phone','note'].forEach(function (k) { document.getElementById('t_' + k).textContent = t[k]; });
+  document.getElementById('name').placeholder = t.namePh;
+  document.getElementById('send').textContent = t.send;
+  document.getElementById('close').textContent = t.close;
+
+  var tg = window.Telegram && Telegram.WebApp;
+  if (tg) {
+    tg.ready(); tg.expand();
+    try { tg.setHeaderColor('#0b0a10'); tg.setBackgroundColor('#0b0a10'); } catch (e) {}
+    var u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (u && !q.get('name')) document.getElementById('name').value = [u.first_name, u.last_name].filter(Boolean).join(' ');
+  }
+  ['name','email','phone'].forEach(function (k) { if (q.get(k)) document.getElementById(k).value = q.get(k); });
+
+  function digits(s) { return s.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+                                .replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }); }
+  function setErr(k, msg) {
+    document.getElementById('f_' + k).classList.toggle('err', !!msg);
+    document.getElementById('e_' + k).textContent = msg || '';
+  }
+  function check() {
+    var name = document.getElementById('name').value.trim().replace(/\s+/g, ' ');
+    var email = document.getElementById('email').value.trim().toLowerCase();
+    var phone = digits(document.getElementById('phone').value).replace(/[\s\-()]/g, '');
+    phone = phone.replace(/^\+/, ''); if (phone.indexOf('00') === 0) phone = phone.slice(2);
+    var ok = true;
+    if (name.length < 2 || name.length > 60 || /\d{3,}/.test(name)) { setErr('name', t.eName); ok = false; } else setErr('name');
+    if (!/^[a-z0-9._%+\-]+@[a-z0-9\-]+(\.[a-z0-9\-]+)*\.[a-z]{2,}$/.test(email)) { setErr('email', t.eEmail); ok = false; } else setErr('email');
+    if (!/^[1-9]\d{7,14}$/.test(phone)) { setErr('phone', t.ePhone); ok = false; } else setErr('phone');
+    return ok ? { name: name, email: email, phone: '+' + phone } : null;
+  }
+  document.getElementById('send').onclick = function () {
+    var d = check();
+    if (!d) { if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error'); return; }
+    if (tg && tg.sendData) tg.sendData(JSON.stringify({ t: 'profile', name: d.name, email: d.email, phone: d.phone }));
+    else alert(JSON.stringify(d));
+  };
+  document.getElementById('close').onclick = function () { if (tg) tg.close(); };
+  document.getElementById('form').onsubmit = function (e) { e.preventDefault(); document.getElementById('send').click(); };
+</script>
+</body>
+</html>
